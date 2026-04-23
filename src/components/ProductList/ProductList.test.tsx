@@ -1,8 +1,9 @@
 import ProductList from "./ProductList"
 import { render, screen } from '@testing-library/react'
 import { test, expect } from 'vitest'
-import { CartProvider } from "../../context/CartContext"
 import { MantineProvider } from '@mantine/core'
+import { Provider } from 'react-redux'
+import { store } from '../../store/store'
 
 test('renders products', () => {
     const products = [
@@ -15,11 +16,12 @@ test('renders products', () => {
     ]
 
     render(
-        <CartProvider>
+        <Provider store={store}>
             <MantineProvider>
                 <ProductList products={products} loading={false} /> 
             </MantineProvider>
-        </CartProvider>)
+        </Provider>
+    )
     const product = screen.getByText(/cabbage/i)
     expect(product).toBeTruthy()
     })
@@ -27,11 +29,12 @@ test('renders products', () => {
     
 test('shows loader when loading', () => {
     render(
-        <CartProvider>
+        <Provider store={store}>
             <MantineProvider>
                 <ProductList products={[]} loading={true} /> 
             </MantineProvider>
-        </CartProvider>)
+        </Provider>
+    )
     const product = screen.getAllByTestId('loader')
     expect(product[0]).toBeInTheDocument()
     })

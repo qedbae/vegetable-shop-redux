@@ -1,31 +1,24 @@
 import ProductList from './components/ProductList/ProductList'
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import Header from './components/Header/Header'
 import { Text } from '@mantine/core'
-import type { Product } from './types'
+import { useDispatch, useSelector } from 'react-redux'
+import { fetchProducts } from './store/productSlice'
+import type { AppDispatch } from './store/store'
+import type { RootState } from './store/store'
 
 function App() {
-   
-  const [opened, setOpened] = useState(false);
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
 
-    useEffect(() => {
-      fetch('https://res.cloudinary.com/sivadass/raw/upload/v1535817394/json/products.json')
-        .then(res => res.json())
-        .then(data => {
-          setProducts(data)
-          setLoading(false)
-      }
-    ) 
-    .catch(() => setLoading(false))
-    }, [])
+  const dispatch = useDispatch<AppDispatch>()
+  const { products, loading } = useSelector((state: RootState) => state.products)
+  
+  useEffect(() => {
+      dispatch(fetchProducts())
+  }, [dispatch])
 
       return (
         <div>
           <Header 
-          opened={opened}
-          setOpened={setOpened}
           />
           <div>
             <Text fz={32} fw={600} py={28} pl={200}

@@ -4,14 +4,16 @@ import './index.css'
 import App from './App.tsx'
 import { MantineProvider } from '@mantine/core'
 import '@mantine/core/styles.css'
-import { CartProvider } from './context/CartContext.tsx'
+import { Provider } from 'react-redux'
+import { store } from './store/store.ts'
+ 
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <CartProvider>
-    <MantineProvider>
-      <App />
-    </MantineProvider>
-    </CartProvider>
+    <Provider store = {store}>
+      <MantineProvider>
+        <App />
+      </MantineProvider>
+    </Provider>
   </StrictMode>
 )

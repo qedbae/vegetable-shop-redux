@@ -2,20 +2,16 @@ import { Button, Badge, Modal, Group, Text, Image, Box, Container} from '@mantin
 import type { CartItem } from '../../types'
 import { IconMinus, IconPlus } from '@tabler/icons-react'
 import { Divider } from '@mantine/core'
-import CartContext from '../../context/CartContext'
-import { useContext } from 'react'
+import { openCart, closeCart } from '../../store/uiSlice'
+import { useSelector, useDispatch } from 'react-redux'
+import { increaseCount, decreaseCount } from '../../store/cartSlice'
+import type { RootState } from '../../store/store'
 
-type HeaderProps = {
-    opened: boolean
-    setOpened: (value: boolean) => void
-}
+function Header () {
 
-function Header ({ opened, setOpened }: HeaderProps) {
-
-    const context = useContext(CartContext)
-    if (!context) return null
-
-    const { cart, increaseCount, decreaseCount } = context
+    const dispatch = useDispatch()
+    const cart: CartItem[] = useSelector((state: RootState) => state.cart.cart)
+    const opened = useSelector((state: RootState) => state.ui.opened)
 
     const totalCount = cart.reduce((acc, product) => acc + product.count, 0)
     const totalPrice = cart.reduce((acc, product) => acc + (product.price * product.count), 0)
@@ -25,7 +21,7 @@ function Header ({ opened, setOpened }: HeaderProps) {
             <Container size='100%' py='sm' style={{background: 'white'}}>
                 <Group justify='space-between'>
                     <Image src='/logo.svg' style={{width: 209}}/>
-                    <Button onClick={() => setOpened(true)}
+                    <Button onClick={() => dispatch(openCart())}
                         radius='md'
                         color='#54B46A'
                         c='#FFFFFF'>
@@ -42,7 +38,7 @@ function Header ({ opened, setOpened }: HeaderProps) {
                     </Button>
                 </Group>
             </Container>
-                <Modal opened={opened} onClose={() => setOpened(false)}
+                <Modal opened={opened} onClose={() => dispatch(closeCart())}
                     centered={false}
                     styles={{
                         content: {
@@ -78,10 +74,10 @@ function Header ({ opened, setOpened }: HeaderProps) {
                             </Group>
                             <Group gap={10}>
                                 <Button variant='light' color='#DEE2E6' p={0} w={30} h={30}
-                                onClick={() => decreaseCount(product.id)}><IconMinus size={16} /></Button>
+                                onClick={() => dispatch(decreaseCount(product.id))}><IconMinus size={16} /></Button>
                                 <Text>{product.count}</Text>
                                 <Button variant='light' color='#DEE2E6' p={0} w={30} h={30}
-                                onClick={() => increaseCount(product.id)}><IconPlus size={16} /></Button>
+                                onClick={() => dispatch(increaseCount(product.id))}><IconPlus size={16} /></Button>
                             </Group>
                         </Group>
                         {index !== cart.length - 1 && <Divider w={330} ml="auto"/>}

@@ -1,7 +1,10 @@
-import { useContext, useState } from 'react'
+
 import { Button, Card, Text, Group, Image } from '@mantine/core'
 import { IconMinus, IconPlus, IconShoppingCart } from '@tabler/icons-react'
-import CartContext from '../../context/CartContext'
+import { useDispatch } from 'react-redux'
+import { addToCart } from '../../store/cartSlice'
+import { useState } from 'react'
+import type { AppDispatch } from '../../store/store'
 
 type ProductCardProps = {
     id: number
@@ -10,15 +13,11 @@ type ProductCardProps = {
     image: string
 }
 
-
 function ProductCard({ id, name, price, image}: ProductCardProps) {
     const [count, setCount] = useState(1);
     const [ProductTitle, productWeight] = name.split(' - ')
 
-    const context = useContext(CartContext)
-    if (!context) return null
-    
-    const {addToCart} = context
+    const dispatch = useDispatch<AppDispatch>()
 
     return (
         <Card data-testid='product-card' className='card' radius={24} w={302} h={414}
@@ -49,7 +48,7 @@ function ProductCard({ id, name, price, image}: ProductCardProps) {
                 rightSection={<IconShoppingCart width={20} height={20} />}
                 px={50}
                 onClick={() => {
-                    addToCart({ id, name, price, image}, count )
+                    dispatch(addToCart({  product: {id, name, price, image}, count}))
                     setCount(1)
                 }}>Add to cart
                 </Button>

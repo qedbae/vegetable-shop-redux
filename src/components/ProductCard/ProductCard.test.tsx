@@ -1,10 +1,11 @@
 import ProductCard from "./ProductCard"
 import { render, screen } from '@testing-library/react'
 import { test, expect, vi } from 'vitest'
-import CartContext, { CartProvider } from "../../context/CartContext"
 import { MantineProvider } from '@mantine/core'
 import { fireEvent } from '@testing-library/react'
 import { within } from "@testing-library/react"
+import { Provider } from "react-redux"
+import { store } from '../../store/store'
 
 test('increases count on click "+"', () => {
     const card = {
@@ -15,11 +16,12 @@ test('increases count on click "+"', () => {
 }
 
  render(
-        <CartProvider>
+        <Provider store={store}>
             <MantineProvider>
                 <ProductCard {...card}/> 
             </MantineProvider>
-        </CartProvider>)
+        </Provider>
+        )
     const productCards = screen.getAllByTestId('product-card')
     const productCard = productCards[productCards.length - 1]
 
@@ -40,11 +42,12 @@ test('decreases count on click "-"',() => {
 }
 
  render(
-        <CartProvider>
+        <Provider store={store}>
             <MantineProvider>
                 <ProductCard {...card}/> 
             </MantineProvider>
-        </CartProvider>)
+        </Provider>
+        )
 
     const productCards = screen.getAllByTestId('product-card')
     const productCard = productCards[productCards.length - 1]
@@ -70,11 +73,12 @@ test('does not change count on click "-" when value = 1', () => {
 }
 
  render(
-        <CartProvider>
+        <Provider store={store}>
             <MantineProvider>
                 <ProductCard {...card}/> 
             </MantineProvider>
-        </CartProvider>)
+        </Provider>
+        )
     const productCards = screen.getAllByTestId('product-card')
     const productCard = productCards[productCards.length - 1]
 
@@ -92,28 +96,23 @@ test('adds product to cart on click "Add to card"', () => {
     name: 'Cabage',
     price: 100,
     image: 'test.svg'
-}
-
-    const addToCart = vi.fn()
-
+    }
+    
     render (
-        <MantineProvider>
-            <CartContext.Provider value={{
-            cart: [],
-            addToCart,
-            increaseCount: vi.fn(),
-            decreaseCount: vi.fn()
-        }}>
+        <Provider store={store}>
+            <MantineProvider>
                 <ProductCard {...card}/> 
-            </CartContext.Provider>
-        </MantineProvider>)
+            </MantineProvider>
+        </Provider>)
 
-        const productCards = screen.getAllByTestId('product-card')
-        const productCard = productCards[productCards.length - 1]
-
+        const productCard = screen.getAllByTestId('product-card')[0]
+        
         const addToCartBtn = within(productCard).getByText(/add to cart/i)
 
         fireEvent.click(addToCartBtn)
-        expect(addToCart).toHaveBeenCalledWith(card, 1)
+        const state = store.getState()
+
+        expect(state.cart.cart.length).toBe(1)
+        expect(state.cart.cart[0].id).toBe(1)
     })
         
